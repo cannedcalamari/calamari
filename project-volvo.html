@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calamari Collective — Volvo Spec</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #fff; }
+  body {
+    background: #fff; color: #000;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  #page-cover {
+    position: fixed; inset: 0; background: #000;
+    z-index: 9999; pointer-events: none;
+  }
+  nav {
+    position: fixed; inset: 0; pointer-events: none; z-index: 200;
+    mix-blend-mode: difference;
+  }
+  nav a {
+    position: absolute; pointer-events: all;
+    font-size: clamp(11px, 1.1vw, 14px); letter-spacing: 0.04em;
+    text-transform: lowercase; text-decoration: none; color: #fff;
+    line-height: 1; padding: clamp(20px, 3vw, 36px);
+    transition: opacity 0.2s;
+  }
+  nav a:hover { opacity: 0.45; }
+  .tl { top: 0; left: 0; } .tr { top: 0; right: 0; }
+  .bl { bottom: 0; left: 0; } .br { bottom: 0; right: 0; }
+  #nav-logo {
+    position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%);
+    padding: clamp(16px, 2.4vw, 28px);
+    pointer-events: all;
+    display: flex; align-items: flex-start;
+  }
+  #nav-logo img {
+    height: clamp(22px, 3.2vh, 36px);
+    width: auto; display: block;
+    filter: brightness(0) invert(1);
+  }
+  .hero {
+    width: 100%; height: 80vh;
+    background: #111;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  main {
+    padding: clamp(40px, 6vh, 72px) clamp(24px, 5vw, 80px) clamp(48px, 8vh, 72px);
+    max-width: 900px;
+  }
+  .client-name {
+    font-size: clamp(9px, 0.8vw, 11px);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(0,0,0,0.4);
+    display: block; margin-bottom: clamp(10px, 1.4vh, 16px);
+  }
+  .project-title {
+    font-size: clamp(36px, 7vw, 96px);
+    font-weight: bold; letter-spacing: -0.02em; line-height: 1.0;
+    margin-bottom: clamp(8px, 1vh, 14px);
+  }
+  .project-year {
+    font-size: clamp(10px, 0.9vw, 13px);
+    letter-spacing: 0.1em; color: rgba(0,0,0,0.35);
+    display: block; margin-bottom: clamp(28px, 5vh, 52px);
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    margin-bottom: clamp(28px, 5vh, 52px);
+  }
+  .credits {
+    display: grid;
+    grid-template-columns: clamp(90px, 10vw, 130px) 1fr;
+    gap: clamp(10px, 1.5vh, 14px) clamp(20px, 2.5vw, 36px);
+    margin-bottom: clamp(48px, 8vh, 96px);
+    max-width: 560px;
+  }
+  .credit-label {
+    font-size: clamp(9px, 0.75vw, 11px);
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(0,0,0,0.35); padding-top: 2px;
+  }
+  .credit-value {
+    font-size: clamp(12px, 1vw, 15px);
+    color: rgba(0,0,0,0.75); line-height: 1.5;
+  }
+  .credits-divider {
+    border: none;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    margin: clamp(18px, 2.5vh, 28px) 0;
+    max-width: 560px;
+    grid-column: 1 / -1;
+  }
+  .credit-desc {
+    grid-column: 1 / -1;
+    font-size: clamp(13px, 1.05vw, 16px);
+    line-height: 1.75; color: rgba(0,0,0,0.55);
+    max-width: 560px;
+  }
+  .strip-label {
+    font-size: clamp(9px, 0.8vw, 11px);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(0,0,0,0.3);
+    margin-bottom: clamp(14px, 2vh, 22px);
+  }
+  .strip-section {
+    padding-left: clamp(24px, 5vw, 80px);
+    padding-bottom: clamp(100px, 14vh, 160px);
+  }
+  .scroll-strip {
+    overflow-x: auto; overflow-y: hidden;
+    cursor: grab; user-select: none;
+    scrollbar-width: none; -ms-overflow-style: none;
+    width: 100%;
+    touch-action: pan-x;
+  }
+  .scroll-strip::-webkit-scrollbar { display: none; }
+  .scroll-strip.grabbing { cursor: grabbing; }
+  .scroll-track {
+    display: flex;
+    gap: clamp(10px, 1.2vw, 16px);
+    padding-right: clamp(24px, 5vw, 80px);
+  }
+  .media-card {
+    flex-shrink: 0;
+    height: clamp(160px, 28vh, 320px);
+    aspect-ratio: 3/2;
+    background: #e8e8e8; position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .media-card.portrait { aspect-ratio: 3/4; }
+  .media-card:hover { background: #ddd; }
+  .media-card::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Lightbox ── */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 9000;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #lightbox.open { opacity: 1; pointer-events: all; }
+  #lb-container {
+    display: flex; flex-direction: column; align-items: stretch;
+    max-width: 90vw;
+  }
+  #lb-controls {
+    display: none; flex-direction: column;
+    gap: 10px; margin-top: 14px;
+  }
+  #lb-progress-track {
+    width: 100%; height: 1px;
+    background: rgba(0,0,0,0.12); position: relative;
+  }
+  #lb-progress-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 0%; background: #000;
+    transition: width 0.25s linear;
+  }
+  #lb-ctrl-row {
+    display: flex; justify-content: flex-end; gap: clamp(16px, 2vw, 28px);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300; font-size: clamp(10px, 0.85vw, 12px);
+    letter-spacing: 0.1em; text-transform: lowercase; color: #000;
+  }
+  #lb-play-btn, #lb-sound-btn {
+    cursor: pointer; transition: color 0.2s; user-select: none;
+  }
+  #lb-play-btn:hover, #lb-sound-btn:hover { color: rgba(0,0,0,0.35); }
+  .hero, .media-card { cursor: pointer; }
+
+  @media (max-width: 768px) {
+    .hero { height: 50vh; }
+    main { padding: clamp(28px, 4vh, 48px) clamp(18px, 5vw, 28px) clamp(60px, 8vh, 80px); }
+    .project-title { font-size: clamp(28px, 8vw, 52px); }
+    .credits { grid-template-columns: 1fr; gap: clamp(6px, 1vh, 10px); }
+    .credit-label { margin-top: clamp(10px, 1.5vh, 16px); color: rgba(0,0,0,0.25); }
+    .scroll-strip { touch-action: pan-x; }
+    .media-card { height: clamp(120px, 22vh, 200px); }
+  }
+</style>
+</head>
+<body>
+
+<div id="page-cover"></div>
+
+<nav>
+  <a href="index.html" class="tl" id="nav-gallery">gallery</a>
+  <a href="video.html" class="tr" id="nav-video">projects</a>
+  <a href="photo.html" class="bl">about us</a>
+  <a href="contact.html" class="br">talk to us</a>
+  <a href="index.html" id="nav-logo">
+    <img src="calamari-symbol-negative.svg" alt="Calamari Collective">
+  </a>
+</nav>
+
+<div class="hero">
+  <video src="https://res.cloudinary.com/dxi8rxodp/video/upload/v1788883659/Volvo_v5_u4xekc.mov" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+</div>
+
+<main>
+  <span class="client-name">Volvo</span>
+  <h1 class="project-title">Volvo Spec</h1>
+  <span class="project-year">2025</span>
+
+  <hr class="divider">
+
+  <div class="credits">
+    <span class="credit-label">Director</span>
+    <span class="credit-value">Calamari Visuals</span>
+
+    <span class="credit-label">Producer</span>
+    <span class="credit-value">Calamari Visuals</span>
+
+    <span class="credit-label">Editor</span>
+    <span class="credit-value">Matyas Monhart</span>
+
+    <span class="credit-label">Videographer</span>
+    <span class="credit-value">Kilian Conrad</span>
+
+    <span class="credit-label">Date</span>
+    <span class="credit-value">2025</span>
+
+    <hr class="credits-divider">
+
+    <p class="credit-desc">
+      A spec production for Volvo. Shot and edited entirely by Calamari Visuals.
+    </p>
+  </div>
+</main>
+
+<div class="strip-section">
+  <p class="strip-label">further images</p>
+  <div class="scroll-strip">
+    <div class="scroll-track">
+      <div class="media-card"><video src="https://res.cloudinary.com/dxi8rxodp/video/upload/v1788883659/Volvo_v5_u4xekc.mov" muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video></div>
+    </div>
+  </div>
+</div>
+
+<div id="lightbox">
+  <div id="lb-container">
+    <div id="lb-controls">
+      <div id="lb-progress-track"><div id="lb-progress-fill"></div></div>
+      <div id="lb-ctrl-row">
+        <span id="lb-play-btn">pause</span>
+        <span id="lb-sound-btn">sound off</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* ── Easy mode ── */
+  (function() {
+    var isMobile = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    if (!localStorage.getItem('easyMode') && !isMobile) return;
+    var s = document.createElement('style');
+    s.textContent = '#easy-nav{position:fixed;top:0;left:0;right:0;height:60px;background:#fff;z-index:9000;display:flex;align-items:center;padding:0 20px;}' +
+      '#easy-nav-logo{height:30px;width:auto;display:block;filter:brightness(0);flex-shrink:0;}' +
+      '#easy-nav-links{display:flex;gap:clamp(20px,3vw,48px);align-items:center;flex:1;justify-content:center;}' +
+      '#easy-nav-links a{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:clamp(11px,1.1vw,14px);letter-spacing:0.04em;text-transform:lowercase;text-decoration:none;color:#000;line-height:1;transition:opacity 0.2s;}' +
+      '#easy-nav-links a:hover{opacity:0.5;}';
+    document.head.appendChild(s);
+    var nav = document.querySelector('nav'); if (nav) nav.style.display = 'none';
+    var bar = document.createElement('div'); bar.id = 'easy-nav';
+    var links = '<a href="video.html">projects</a><a href="photo.html">about us</a><a href="contact.html">talk to us</a>';
+    if (!isMobile) { links += '<a id="easy-full-site" href="#">full site</a>'; }
+    bar.innerHTML = '<img src="calamari-symbol-negative.svg" id="easy-nav-logo" alt=""><div id="easy-nav-links">' + links + '</div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    if (!isMobile) {
+      document.getElementById('easy-full-site').addEventListener('click', function(e) {
+        e.preventDefault(); localStorage.removeItem('easyMode'); window.location.href = 'index.html';
+      });
+    }
+  })();
+
+  var cover = document.getElementById('page-cover');
+  gsap.to(cover, { opacity: 0, duration: 0.5, ease: 'power2.out', delay: 0.05,
+    onComplete: function() { cover.style.display = 'none'; }
+  });
+  window.addEventListener('pageshow', function(e) {
+    if (!e.persisted) return;
+    cover.style.display = ''; cover.style.opacity = '1';
+    gsap.to(cover, { opacity: 0, duration: 0.5, ease: 'power2.out', delay: 0.05,
+      onComplete: function() { cover.style.display = 'none'; }
+    });
+  });
+
+  function fadeOut(dest) {
+    cover.style.display = '';
+    gsap.fromTo(cover, { opacity: 0 }, {
+      opacity: 1, duration: 0.4, ease: 'power2.in',
+      onComplete: function() { window.location.href = dest; }
+    });
+  }
+
+  document.getElementById('nav-gallery').addEventListener('click', function(e) {
+    e.preventDefault(); sessionStorage.setItem('scrollToGallery','1'); fadeOut('index.html');
+  });
+  document.getElementById('nav-video').addEventListener('click', function(e) {
+    e.preventDefault(); fadeOut('video.html');
+  });
+  document.getElementById('nav-logo').addEventListener('click', function(e) {
+    e.preventDefault(); fadeOut('index.html');
+  });
+  document.querySelector('nav a.bl').addEventListener('click', function(e) {
+    e.preventDefault(); fadeOut('photo.html');
+  });
+  document.querySelector('nav a.br').addEventListener('click', function(e) {
+    e.preventDefault(); fadeOut('contact.html');
+  });
+
+  /* ── Lightbox ── */
+  var lightbox    = document.getElementById('lightbox');
+  var lbContainer = document.getElementById('lb-container');
+  var lbControls  = document.getElementById('lb-controls');
+  var lbProgress  = document.getElementById('lb-progress-fill');
+  var lbPlayBtn   = document.getElementById('lb-play-btn');
+  var lbSoundBtn  = document.getElementById('lb-sound-btn');
+  var lbVideo = null, lbMediaEl = null;
+
+  function openLightbox(srcEl) {
+    if (lbMediaEl) { lbMediaEl.remove(); lbMediaEl = null; }
+    if (srcEl.tagName === 'VIDEO') {
+      lbVideo = document.createElement('video');
+      lbVideo.src = srcEl.currentSrc || srcEl.src;
+      lbVideo.autoplay = true; lbVideo.loop = true; lbVideo.muted = false;
+      lbVideo.style.cssText = 'display:block;max-height:80vh;max-width:90vw;object-fit:contain;';
+      lbContainer.insertBefore(lbVideo, lbControls);
+      lbMediaEl = lbVideo;
+      lbProgress.style.width = '0%';
+      lbPlayBtn.textContent  = 'pause';
+      lbSoundBtn.textContent = 'sound off';
+      lbControls.style.display = 'flex';
+      lbVideo.addEventListener('timeupdate', function() {
+        if (lbVideo.duration) lbProgress.style.width = (lbVideo.currentTime / lbVideo.duration * 100) + '%';
+      });
+      lbVideo.addEventListener('play',  function() { lbPlayBtn.textContent = 'pause'; });
+      lbVideo.addEventListener('pause', function() { lbPlayBtn.textContent = 'play'; });
+      lbVideo.play().catch(function() {});
+    } else {
+      var el = document.createElement('img');
+      el.src = srcEl.src; el.alt = '';
+      el.style.cssText = 'display:block;max-height:80vh;max-width:90vw;object-fit:contain;';
+      lbContainer.insertBefore(el, lbControls);
+      lbMediaEl = el;
+      lbControls.style.display = 'none';
+      lbVideo = null;
+    }
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lbVideo) { lbVideo.pause(); lbVideo = null; }
+    if (lbMediaEl) { lbMediaEl.remove(); lbMediaEl = null; }
+  }
+
+  lightbox.addEventListener('click', function(e) {
+    if (!e.target.closest('#lb-container')) closeLightbox();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+  lbPlayBtn.addEventListener('click', function() {
+    if (!lbVideo) return;
+    if (lbVideo.paused) lbVideo.play().catch(function() {}); else lbVideo.pause();
+  });
+  lbSoundBtn.addEventListener('click', function() {
+    if (!lbVideo) return;
+    lbVideo.muted = !lbVideo.muted;
+    lbSoundBtn.textContent = lbVideo.muted ? 'sound on' : 'sound off';
+  });
+
+  /* Hero click */
+  var heroMedia = document.querySelector('.hero video, .hero img');
+  if (heroMedia) heroMedia.addEventListener('click', function() { openLightbox(heroMedia); });
+
+  /* Media card clicks */
+  document.querySelectorAll('.media-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      var media = card.querySelector('img, video');
+      if (media) openLightbox(media);
+    });
+  });
+
+  document.querySelectorAll('.scroll-strip').forEach(function(strip) {
+    var down = false, startX, scrollLeft;
+    strip.addEventListener('mousedown', function(e) {
+      down = true; startX = e.pageX - strip.offsetLeft;
+      scrollLeft = strip.scrollLeft; strip.classList.add('grabbing');
+    });
+    window.addEventListener('mouseup', function() {
+      down = false; strip.classList.remove('grabbing');
+    });
+    strip.addEventListener('mousemove', function(e) {
+      if (!down) return; e.preventDefault();
+      strip.scrollLeft = scrollLeft - (e.pageX - strip.offsetLeft - startX) * 1.4;
+    });
+  });
+
+  document.addEventListener('touchstart', function() {
+    document.querySelectorAll('video').forEach(function(v) {
+      v.play().catch(function(){});
+    });
+  }, { once: true });
+
+})();
+</script>
+
+<script>
+(function(){
+  document.addEventListener('contextmenu',function(e){
+    if(['IMG','VIDEO','CANVAS'].indexOf(e.target.tagName)>-1)e.preventDefault();
+  });
+  document.addEventListener('dragstart',function(e){
+    if(['IMG','VIDEO'].indexOf(e.target.tagName)>-1)e.preventDefault();
+  });
+  var s=document.createElement('style');
+  s.textContent='img,video,canvas{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}';
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
